@@ -1,22 +1,48 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-skin="classic" data-level="easy">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Sudoku</title>
-<meta name="claude:search" content="A Sudoku puzzle game with Easy, Medium, Hard and Expert levels. Fill the 9x9 grid using the number pad or keyboard, with notes, undo, hints and a timer. Clean light or dark board with highlighted rows, columns and matching numbers.">
-<meta name="theme-color" content="#f6f5f1">
+<meta name="claude:search" content="A Sudoku puzzle game with a daily puzzle and Easy, Medium, Hard and Expert levels. Fill the 9x9 grid from a phone-style keypad, with notes, auto-notes, undo, hints, lives mode, stats and streaks. Four switchable themes (classic, paper and ink, arcade neon, toy blocks) with celebratory animations and optional sound.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Fredoka:wght@400;500;600&family=Orbitron:wght@500;700&display=swap">
 <link rel="stylesheet" href="style.css">
+<script>
+  try {
+    var s = JSON.parse(localStorage.getItem("sudoku-settings-v1") || "{}");
+    if (s.skin) document.documentElement.dataset.skin = s.skin;
+  } catch (e) {}
+</script>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+    <symbol id="i-erase" viewBox="0 0 24 24"><path d="M21 5H8l-6 7 6 7h13a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1Z"/><path d="m17 9-6 6m0-6 6 6"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M16.5 3.5a2.5 2.5 0 0 1 3.5 3.5L8 19l-5 1.5L4.5 15.5Z"/><path d="m14 6 4 4"/></symbol>
+    <symbol id="i-auto" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 8h.01M12 8h.01M16 8h.01M8 12h.01M12 12h.01M8 16h.01" stroke-width="3"/><path d="m15 13 1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1Z" fill="currentColor" stroke-width="1"/></symbol>
+    <symbol id="i-hint" viewBox="0 0 24 24"><path d="M9 18h6M10 21.5h4"/><path d="M12 2.5a6.5 6.5 0 0 0-3.8 11.8c.5.4.8 1 .8 1.7v.5h6V16c0-.7.3-1.3.8-1.7A6.5 6.5 0 0 0 12 2.5Z"/></symbol>
+    <symbol id="i-new" viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1L20.5 8.5"/><path d="M20.5 3v5.5H15"/></symbol>
+    <symbol id="i-stats" viewBox="0 0 24 24"><path d="M3 20.5h18M6.5 17v-5M12 17V6M17.5 17V9.5"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M3 6h11M18 6h3M3 12h4M11 12h10M3 18h13M20 18h1"/><circle cx="16" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.5s-7.8-4.7-9.6-9.6C1.2 7.6 3.3 4 6.9 4c2.1 0 3.6 1.1 5.1 2.9C13.5 5.1 15 4 17.1 4c3.6 0 5.7 3.6 4.5 6.9-1.8 4.9-9.6 9.6-9.6 9.6Z"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  </defs>
+</svg>
+
 <main class="app">
   <header class="top">
-    <h1>Sudoku</h1>
-    <span id="mistakes" title="Cells where your entry doesn't match the solution"></span>
-    <span id="timer">0:00</span>
+    <h1>Sudoku <small id="subtitle"></small></h1>
+    <span id="lives" class="lives"></span>
+    <span id="timer" class="timer">0:00</span>
+    <button class="icon-btn" id="open-stats" aria-label="Statistics"><svg><use href="#i-stats"/></svg></button>
+    <button class="icon-btn" id="open-settings" aria-label="Settings"><svg><use href="#i-settings"/></svg></button>
   </header>
 
-  <div class="levels" role="radiogroup" aria-label="Difficulty">
+  <div class="levels" role="radiogroup" aria-label="Game">
+    <button data-level="daily">Daily</button>
     <button data-level="easy">Easy</button>
     <button data-level="medium">Medium</button>
     <button data-level="hard">Hard</button>
@@ -25,30 +51,58 @@
 
   <div class="board-wrap">
     <div id="board" class="board" role="grid" aria-label="Sudoku board"></div>
-    <div id="win" class="win" hidden>
-      <div class="win-card">
-        <h2>Solved!</h2>
-        <p id="win-text"></p>
-        <button id="win-new" class="primary">New game</button>
-      </div>
-    </div>
+    <div id="overlay" class="overlay" hidden><div id="card" class="card" role="dialog" aria-live="polite"></div></div>
   </div>
 
   <div class="controls">
     <div id="pad" class="pad" aria-label="Number keypad"></div>
     <div class="tools">
-      <button id="undo" title="Undo (Ctrl+Z)"><span class="icon">↶</span>Undo</button>
-      <button id="erase" title="Erase (Backspace)"><span class="icon">⌫</span>Erase</button>
-      <button id="notes" title="Notes (N)" aria-pressed="false"><span class="icon">✎</span>Notes</button>
-      <button id="hint" title="Hint (H)"><span class="icon">✦</span>Hint</button>
+      <button id="undo" title="Undo (Ctrl+Z)"><svg><use href="#i-undo"/></svg><span>Undo</span></button>
+      <button id="erase" title="Erase (Backspace)"><svg><use href="#i-erase"/></svg><span>Erase</span></button>
+      <button id="notes" title="Notes (N)" aria-pressed="false"><svg><use href="#i-pencil"/></svg><span>Notes</span></button>
+      <button id="auto-notes" title="Fill in all possible notes (A)"><svg><use href="#i-auto"/></svg><span>Auto</span></button>
+      <button id="hint" title="Hint (H)"><svg><use href="#i-hint"/></svg><span>Hint</span></button>
+      <button id="new-game" title="New game"><svg><use href="#i-new"/></svg><span>New</span></button>
     </div>
   </div>
-
-  <div class="footer-actions">
-    <label class="toggle"><input type="checkbox" id="show-mistakes"> Highlight wrong numbers</label>
-    <button id="new-game" class="primary">New game</button>
-  </div>
 </main>
+
+<div id="settings" class="sheet" hidden>
+  <div class="sheet-card" role="dialog" aria-labelledby="settings-title">
+    <div class="sheet-head">
+      <h2 id="settings-title">Settings</h2>
+      <button class="icon-btn" data-close aria-label="Close"><svg><use href="#i-close"/></svg></button>
+    </div>
+    <h3>Theme</h3>
+    <div class="skins">
+      <button data-skin="classic"><span class="swatch">123</span>Classic</button>
+      <button data-skin="paper"><span class="swatch">123</span>Paper &amp; ink</button>
+      <button data-skin="arcade"><span class="swatch">123</span>Arcade</button>
+      <button data-skin="blocks"><span class="swatch">123</span>Toy blocks</button>
+    </div>
+    <h3>Gameplay</h3>
+    <label class="row"><span><b>Lives mode</b><small>Three wrong numbers and the game is over. Starts with your next game.</small></span><input type="checkbox" id="set-lives"></label>
+    <label class="row"><span><b>Highlight wrong numbers</b><small>Marks numbers that don't match the solution.</small></span><input type="checkbox" id="set-mistakes"></label>
+    <label class="row"><span><b>Keypad on the left</b><small>For left-handed play.</small></span><input type="checkbox" id="set-lefty"></label>
+    <h3>Sound &amp; feel</h3>
+    <label class="row"><span><b>Sound</b><small>Soft tones as you play.</small></span><input type="checkbox" id="set-sound"></label>
+    <label class="row" id="row-haptics"><span><b>Vibration</b><small>Small buzzes on taps and mistakes.</small></span><input type="checkbox" id="set-haptics"></label>
+  </div>
+</div>
+
+<div id="stats" class="sheet" hidden>
+  <div class="sheet-card" role="dialog" aria-labelledby="stats-title">
+    <div class="sheet-head">
+      <h2 id="stats-title">Statistics</h2>
+      <button class="icon-btn" data-close aria-label="Close"><svg><use href="#i-close"/></svg></button>
+    </div>
+    <div id="stats-body"></div>
+  </div>
+</div>
+
+<canvas id="confetti" hidden></canvas>
+<div id="toast" class="toast" role="status"></div>
+
 <script src="sudoku.js"></script>
 <script src="app.js"></script>
 </body>

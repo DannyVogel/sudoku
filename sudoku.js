@@ -24,9 +24,9 @@ const Sudoku = (() => {
     UNITS.push(Array.from({ length: 9 }, (_, n) => (br + Math.floor(n / 3)) * 9 + bc + (n % 3)));
   }
 
-  function shuffle(arr) {
+  function shuffle(arr, rng = Math.random) {
     for (let i = arr.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
+      const j = Math.floor(rng() * (i + 1));
       [arr[i], arr[j]] = [arr[j], arr[i]];
     }
     return arr;
@@ -42,7 +42,7 @@ const Sudoku = (() => {
 
   // Backtracking solver. Counts solutions up to `limit`.
   // If `randomize`, tries digits in random order (used to build full grids).
-  function solve(board, { limit = 1, randomize = false } = {}) {
+  function solve(board, { limit = 1, randomize = false, rng = Math.random } = {}) {
     const b = board.slice();
     let count = 0;
     let first = null;
@@ -64,7 +64,7 @@ const Sudoku = (() => {
         if (!first) first = b.slice();
         return count >= limit;
       }
-      if (randomize) shuffle(bestCands);
+      if (randomize) shuffle(bestCands, rng);
       for (const d of bestCands) {
         b[best] = d;
         if (recurse()) return true;
@@ -118,21 +118,22 @@ const Sudoku = (() => {
     expert: { clues: 23, technique: 0 },
   };
 
-  function generate(level = "easy") {
+  // rng: optional seeded random function, so a daily puzzle is the same for everyone.
+  function generate(level = "easy", rng = Math.random) {
         // Each level (except easy) rejects puzzles that an easier technique can finish.
     const tooEasy = { easy: 0, medium: 1, hard: 2, expert: 2 }[level];
-    let p = generateOnce(level);
-    for (let t = 0; t < 8 && tooEasy && solvableWith(p.puzzle, tooEasy); t++) p = generateOnce(level);
+    let p = generateOnce(level, rng);
+    for (let t = 0; t < 8 && tooEasy && solvableWith(p.puzzle, tooEasy); t++) p = generateOnce(level, rng);
     return p;
   }
 
-  function generateOnce(level) {
+  function generateOnce(level, rng) {
     const { clues, technique } = LEVELS[level];
-    const solution = solve(new Array(81).fill(0), { randomize: true }).solution;
+    const solution = solve(new Array(81).fill(0), { randomize: true, rng }).solution;
     const puzzle = solution.slice();
     let filled = 81;
 
-    for (const i of shuffle([...Array(81).keys()])) {
+    for (const i of shuffle([...Array(81).keys()], rng)) {
       if (filled <= clues) break;
       const keep = puzzle[i];
       puzzle[i] = 0;
@@ -143,7 +144,7 @@ const Sudoku = (() => {
     return { puzzle, solution };
   }
 
-  return { generate, PEERS, ROW, COL, BOX, LEVELS, solutionCount, solvableWith };
+  return { generate, candidates, PEERS, ROW, COL, BOX, LEVELS, solutionCount, solvableWith };
 })();
 
 if (typeof module !== "undefined") module.exports = Sudoku;
