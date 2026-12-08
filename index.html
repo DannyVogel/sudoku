@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Sudoku</title>
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="app">
+  <header class="top">
+    <h1>Sudoku</h1>
+    <div class="levels" role="radiogroup" aria-label="Difficulty">
+      <button data-level="easy">Easy</button>
+      <button data-level="medium">Medium</button>
+      <button data-level="hard">Hard</button>
+      <button data-level="expert">Expert</button>
+    </div>
+  </header>
+
+  <div class="status">
+    <span id="level-label"></span>
+    <span id="mistakes" title="Cells where your entry doesn't match the solution"></span>
+    <span id="timer">0:00</span>
+  </div>
+
+  <div class="board-wrap">
+    <div id="board" class="board" role="grid" aria-label="Sudoku board"></div>
+    <div id="win" class="win" hidden>
+      <div class="win-card">
+        <h2>Solved!</h2>
+        <p id="win-text"></p>
+        <button id="win-new" class="primary">New game</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="tools">
+    <button id="undo" title="Undo (Ctrl+Z)"><span class="icon">↶</span>Undo</button>
+    <button id="erase" title="Erase (Backspace)"><span class="icon">⌫</span>Erase</button>
+    <button id="notes" title="Notes (N)" aria-pressed="false"><span class="icon">✎</span><span>Notes <b id="notes-state">off</b></span></button>
+    <button id="hint" title="Hint (H)"><span class="icon">💡</span>Hint</button>
+  </div>
+
+  <div id="pad" class="pad"></div>
+
+  <div class="footer-actions">
+    <label class="toggle"><input type="checkbox" id="show-mistakes"> Highlight wrong numbers</label>
+    <button id="new-game" class="primary">New game</button>
+  </div>
+</main>
+<script src="sudoku.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
