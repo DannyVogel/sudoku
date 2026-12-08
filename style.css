@@ -1,6 +1,6 @@
 /* ==========================================================================
    Sudoku: themes, layout, animations
-   Skins: classic (light/dark), paper, arcade (dark only), blocks (light only)
+   Skins: classic (light/dark), paper, arcade, blocks, chalk, news, lcd, ocean
    ========================================================================== */
 
 /* ---------- Classic (default) ---------- */
@@ -697,4 +697,200 @@ body.notes-on .pad button { border-style: dashed; }
   [class*="anim-"], [class*="anim-"] .v, [class*="anim-"] .notes-grid,
   [class*="anim-"]::before, [class*="anim-"]::after { animation: none !important; }
   .card, .sheet-card, .toast, .overlay, .sheet { transition: none !important; }
+}
+
+/* ==========================================================================
+   More skins: chalk, news, lcd, ocean
+   ========================================================================== */
+
+/* ---------- Chalkboard: green slate in a wooden frame, chalk digits ---------- */
+:root[data-skin="chalk"] {
+  color-scheme: dark;
+  --font-ui: "Patrick Hand", "Comic Sans MS", cursive;
+  --font-title: var(--font-ui); --font-given: var(--font-ui); --font-entry: var(--font-ui); --font-notes: var(--font-ui);
+  --given-weight: 400; --entry-weight: 400; --entry-scale: 1.12; --notes-scale: 1.2;
+  --glow: 0 0 1px currentColor, 0 0 6px color-mix(in srgb, currentColor 25%, transparent);
+
+  --bg: #1d3027;
+  --texture:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 18% 8%, rgba(255, 255, 255, 0.08), transparent 45%),
+    radial-gradient(ellipse at 85% 75%, rgba(255, 255, 255, 0.05), transparent 50%);
+  --surface: #25392e; --surface-2: #2c4236; --board-bg: #23362b;
+  --ink: #f1efe4; --muted: #a7b7a9;
+  --line: rgba(241, 239, 228, 0.15); --line-strong: rgba(241, 239, 228, 0.65);
+  --given: #f6f3e8; --peer: #2b4034;
+  --conflict-bg: #4b302b; --conflict-ink: #ff9d8f;
+  --key-shadow: #142219; --on-accent: #1b2b22;
+  --backdrop: rgba(8, 16, 11, 0.55); --card-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+  --radius: 10px; --key-radius: 10px;
+  --lv-daily: #dcbcff; --lv-easy: #fff0a0; --lv-medium: #a9d9ff; --lv-hard: #ffc794; --lv-expert: #ffa3b6;
+  --selected: color-mix(in srgb, var(--accent) 22%, var(--board-bg));
+  --same: color-mix(in srgb, var(--accent) 11%, var(--board-bg));
+}
+:root[data-skin="chalk"] h1 { font-size: 1.7rem; font-weight: 400; letter-spacing: 0.01em; }
+:root[data-skin="chalk"] .board {
+  border: 8px solid #8a5b34; border-radius: 6px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35), 0 5px 0 #5b3a1f, 0 14px 30px rgba(0, 0, 0, 0.35);
+}
+:root[data-skin="chalk"] .cell.given .v { text-shadow: 0 0 1px currentColor; }
+:root[data-skin="chalk"] .pad button { background: rgba(255, 255, 255, 0.035); border: 2px solid var(--line); }
+:root[data-skin="chalk"] .pad .d { font-size: 2.1rem; text-shadow: var(--glow); }
+:root[data-skin="chalk"] body.notes-on .pad .d { font-size: 1.5rem; }
+:root[data-skin="chalk"] .tools button { background: rgba(255, 255, 255, 0.035); border-width: 2px; }
+:root[data-skin="chalk"] .levels { background: rgba(255, 255, 255, 0.04); border-width: 2px; }
+:root[data-skin="chalk"] .levels button { font-size: 1rem; }
+
+/* ---------- Newsprint: the puzzle page of a daily paper ---------- */
+:root[data-skin="news"] {
+  color-scheme: light;
+  --font-ui: "Libre Baskerville", Georgia, "Times New Roman", serif;
+  --font-title: "UnifrakturMaguntia", "Old English Text MT", Georgia, serif;
+  --font-given: "Libre Baskerville", Georgia, serif;
+  --font-entry: "Courier Prime", "Courier New", monospace;
+  --font-notes: "Courier Prime", "Courier New", monospace;
+  --given-weight: 700; --entry-weight: 700; --entry-scale: 1.05; --notes-scale: 1.1;
+
+  --bg: #e7e4dc;
+  --texture: radial-gradient(rgba(0, 0, 0, 0.075) 0.9px, transparent 1.3px) 0 0 / 5px 5px;
+  --surface: #f6f4ee; --surface-2: #ecE9e1; --board-bg: #f6f4ee;
+  --ink: #141414; --muted: #5d5a54;
+  --line: #b8b4aa; --line-strong: #141414;
+  --given: #141414; --peer: #ebe8e0;
+  --conflict-bg: #ecd6d0; --conflict-ink: #a1121e;
+  --key-shadow: #141414; --on-accent: #f6f4ee;
+  --backdrop: rgba(20, 20, 20, 0.35); --card-shadow: 6px 6px 0 #141414;
+  --radius: 0px; --key-radius: 0px;
+  --lv-daily: #4b3a78; --lv-easy: #2c5b3a; --lv-medium: #1d3c78; --lv-hard: #8b3a12; --lv-expert: #9a1426;
+}
+:root[data-skin="news"] .top { border-bottom: 3px double #141414; padding-bottom: 2px; }
+:root[data-skin="news"] h1 { font-size: 1.95rem; font-weight: 400; letter-spacing: 0; }
+:root[data-skin="news"] h1 small { font-family: var(--font-ui); font-style: italic; }
+:root[data-skin="news"] .timer { font-family: var(--font-entry); font-weight: 700; }
+:root[data-skin="news"] .board { border: 3px solid #141414; border-radius: 0; outline: 1px solid #141414; outline-offset: 3px; }
+:root[data-skin="news"] .levels { border: 1.5px solid #141414; border-radius: 0; padding: 2px; }
+:root[data-skin="news"] .levels button {
+  border-radius: 0; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em;
+}
+:root[data-skin="news"] .pad button, :root[data-skin="news"] .tools button {
+  border: 1.5px solid #141414; box-shadow: 3px 3px 0 #141414;
+}
+:root[data-skin="news"] .pad button:active, :root[data-skin="news"] .tools button:active {
+  transform: translate(3px, 3px); box-shadow: 0 0 0 #141414;
+}
+:root[data-skin="news"] .pad .d { font-family: var(--font-entry); font-weight: 700; font-size: 1.9rem; }
+:root[data-skin="news"] body.notes-on .pad .d { font-size: 1.35rem; }
+:root[data-skin="news"] .card, :root[data-skin="news"] .sheet-card { border: 2px solid #141414; }
+:root[data-skin="news"] .primary, :root[data-skin="news"] .secondary { border: 1.5px solid #141414; box-shadow: 3px 3px 0 #141414; }
+
+/* ---------- Pocket LCD: a retro handheld with a green pixel screen ---------- */
+:root[data-skin="lcd"] {
+  color-scheme: light;
+  --font-ui: "VT323", "Courier New", monospace;
+  --font-title: var(--font-ui); --font-given: var(--font-ui); --font-entry: var(--font-ui); --font-notes: var(--font-ui);
+  --given-weight: 400; --entry-weight: 400; --entry-scale: 1.15; --notes-scale: 1.45;
+
+  --lcd: #a8b56c;
+  --bg: #cdc9c1;
+  --texture: linear-gradient(180deg, rgba(255, 255, 255, 0.35), transparent 35%);
+  --surface: #e4e1da; --surface-2: #d9d5cd;
+  --board-bg:
+    repeating-linear-gradient(0deg, rgba(40, 60, 20, 0.06) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(40, 60, 20, 0.06) 0 1px, transparent 1px 3px),
+    var(--lcd);
+  --ink: #22301a; --muted: #6a675f;
+  --line: #8f9c58; --line-strong: #2c3a1c;
+  --given: #1e2a12; --peer: #9eab60;
+  --conflict-bg: #c79a5a; --conflict-ink: #5a1a0a;
+  --key-shadow: #9d998f; --on-accent: #c4cf8a;
+  --backdrop: rgba(40, 40, 36, 0.4); --card-shadow: 0 6px 0 #9d998f, 0 18px 40px rgba(0, 0, 0, 0.2);
+  --radius: 12px; --key-radius: 14px;
+  /* A monochrome screen: every level uses the same dark green. */
+  --lv-daily: #2f4a17; --lv-easy: #2f4a17; --lv-medium: #2f4a17; --lv-hard: #2f4a17; --lv-expert: #2f4a17;
+  --selected: color-mix(in srgb, #2f4a17 30%, var(--lcd));
+  --same: color-mix(in srgb, #2f4a17 15%, var(--lcd));
+}
+:root[data-skin="lcd"] h1 { font-size: 2rem; font-weight: 400; text-transform: uppercase; letter-spacing: 0.06em; color: #3a3d52; }
+:root[data-skin="lcd"] h1 small { text-transform: none; }
+:root[data-skin="lcd"] .timer { font-size: 1.5rem; }
+:root[data-skin="lcd"] .board {
+  border: 10px solid #4a4d5e; border-radius: 10px 10px 34px 10px;
+  box-shadow: inset 0 0 0 2px #2c2e3a, inset 0 4px 10px rgba(0, 0, 0, 0.25), 0 4px 0 #34364a;
+}
+:root[data-skin="lcd"] .levels { border: 0; background: #b9b5ad; box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.15); }
+:root[data-skin="lcd"] .levels button { font-size: 1.15rem; color: #4a4740; }
+:root[data-skin="lcd"] .levels button.active { color: var(--on-accent); }
+:root[data-skin="lcd"] .notes-grid { color: #3f5225; }
+:root[data-skin="lcd"] .pad button { border: 0; box-shadow: 0 4px 0 var(--key-shadow); background: linear-gradient(180deg, #ecE9e3, #dcd8d0); color: #3a3d52; }
+:root[data-skin="lcd"] .pad .d { font-size: 2.3rem; }
+:root[data-skin="lcd"] body.notes-on .pad .d { font-size: 1.7rem; }
+:root[data-skin="lcd"] .tools button { border: 0; box-shadow: 0 3px 0 var(--key-shadow); }
+:root[data-skin="lcd"] .tools button span { font-size: 0.95rem; }
+:root[data-skin="lcd"] #notes[aria-pressed="true"], :root[data-skin="lcd"] #auto-notes[aria-pressed="true"] { background: #8a2a5a; color: #f3e6ee; }
+:root[data-skin="lcd"] #notes[aria-pressed="true"] span, :root[data-skin="lcd"] #auto-notes[aria-pressed="true"] span { color: #f3e6ee; }
+:root[data-skin="lcd"] .primary { background: #8a2a5a; color: #f3e6ee; box-shadow: 0 4px 0 #5e1c3d; }
+
+/* ---------- Deep sea: glowing water, rounded type ---------- */
+:root[data-skin="ocean"] {
+  color-scheme: dark;
+  --font-ui: "Quicksand", system-ui, sans-serif;
+  --font-title: var(--font-ui); --font-given: var(--font-ui); --font-entry: var(--font-ui); --font-notes: var(--font-ui);
+  --given-weight: 700; --entry-weight: 600; --notes-scale: 1.05;
+  --glow: 0 0 10px color-mix(in srgb, currentColor 45%, transparent);
+
+  --bg: #021325;
+  --texture:
+    radial-gradient(circle at 12px 12px, rgba(170, 225, 255, 0.11) 2px, transparent 3px) 0 0 / 52px 52px,
+    radial-gradient(circle at 38px 30px, rgba(170, 225, 255, 0.07) 1.2px, transparent 2px) 0 0 / 52px 52px,
+    radial-gradient(ellipse at 30% -10%, rgba(90, 200, 255, 0.3), transparent 55%),
+    radial-gradient(ellipse at 85% 95%, rgba(30, 110, 190, 0.3), transparent 50%),
+    linear-gradient(180deg, #06365c, #021325 75%);
+  --surface: #0a2e4d; --surface-2: #0e3a5f; --board-bg: #08294a;
+  --ink: #e6f6ff; --muted: #8fb6cf;
+  --line: #17466a; --line-strong: #5fb8e8;
+  --given: #e6f6ff; --peer: #0d3659;
+  --conflict-bg: #4a1d38; --conflict-ink: #ff8fa3;
+  --key-shadow: #01101e; --on-accent: #03203a;
+  --backdrop: rgba(1, 10, 20, 0.55); --card-shadow: 0 0 0 1px #17466a, 0 20px 50px rgba(0, 0, 0, 0.5);
+  --radius: 16px; --key-radius: 14px;
+  --lv-daily: #c7a2ff; --lv-easy: #5ef2c2; --lv-medium: #6cd2ff; --lv-hard: #ffcf70; --lv-expert: #ff7f95;
+  --selected: color-mix(in srgb, var(--accent) 26%, var(--board-bg));
+  --same: color-mix(in srgb, var(--accent) 13%, var(--board-bg));
+}
+:root[data-skin="ocean"] .board {
+  border-radius: 14px; border-color: color-mix(in srgb, var(--line-strong) 70%, transparent);
+  box-shadow: 0 0 0 1px rgba(95, 184, 232, 0.2), 0 0 34px rgba(95, 184, 232, 0.22), inset 0 0 40px rgba(95, 184, 232, 0.08);
+}
+:root[data-skin="ocean"] .cell.box-r { border-right-color: color-mix(in srgb, var(--line-strong) 55%, var(--line)); }
+:root[data-skin="ocean"] .cell.box-b { border-bottom-color: color-mix(in srgb, var(--line-strong) 55%, var(--line)); }
+:root[data-skin="ocean"] .pad button { border-color: var(--line); background: linear-gradient(180deg, #10406a, #0a2e4d); }
+:root[data-skin="ocean"] .pad .d { font-weight: 700; text-shadow: var(--glow); }
+:root[data-skin="ocean"] .levels { background: rgba(10, 46, 77, 0.7); }
+:root[data-skin="ocean"] .levels button.active { box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 60%, transparent); }
+
+/* Previews in the theme picker */
+.skins [data-skin="chalk"] .swatch {
+  background: #23362b; color: #fff0a0; font-family: "Patrick Hand", cursive; font-size: 1.9rem;
+  border: 5px solid #8a5b34; text-shadow: 0 0 1px #fff0a0;
+}
+.skins [data-skin="news"] .swatch {
+  background: #f6f4ee radial-gradient(rgba(0, 0, 0, 0.08) 0.9px, transparent 1.3px) 0 0 / 5px 5px;
+  color: #141414; font-family: "Courier Prime", monospace; font-weight: 700; border: 2px solid #141414; border-radius: 0;
+  box-shadow: 3px 3px 0 #141414;
+}
+.skins [data-skin="lcd"] .swatch {
+  background: #a8b56c; color: #2f4a17; font-family: "VT323", monospace; font-size: 2.1rem;
+  border: 6px solid #4a4d5e; border-radius: 8px 8px 18px 8px;
+}
+.skins [data-skin="ocean"] .swatch {
+  background: radial-gradient(ellipse at 30% 0%, rgba(90, 200, 255, 0.35), transparent 60%), #06365c;
+  color: #5ef2c2; font-family: "Quicksand", sans-serif; font-weight: 700; border: 1px solid #5fb8e8;
+  text-shadow: 0 0 10px rgba(94, 242, 194, 0.6);
+}
+
+/* Wide screens: bigger keypad digits for the new skins */
+@media (min-width: 860px) {
+  :root[data-skin="chalk"] .pad .d { font-size: 2.6rem; }
+  :root[data-skin="news"] .pad .d { font-size: 2.3rem; }
+  :root[data-skin="lcd"] .pad .d { font-size: 2.8rem; }
 }

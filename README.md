@@ -20,7 +20,7 @@ Puzzles are generated on the fly (`sudoku.js`); there is no puzzle database:
 ## Features
 
 - **Daily puzzle**: the same puzzle for everyone each day (seeded from the date). It's easier early in the week and harder at the weekend. Includes a streak and a shareable result.
-- **Four themes**: Classic (light/dark), Paper & ink, Arcade, Toy blocks. Each difficulty has its own accent colour.
+- **Eight themes**: Classic (light/dark), Paper & ink, Arcade, Toy blocks, Chalkboard, Newsprint, Pocket LCD, Deep sea. Each difficulty has its own accent colour.
 - **Animations**: placed numbers spring in, completed rows, columns and boxes ripple, a finished digit flips its key and rings its cells, the win brings a wave and confetti, and new games drop in. All of this is turned off when the system asks for reduced motion.
 - **Lives mode** (optional): three wrong numbers and the game is over.
 - **Stats**: games won, best and average time per level (best times only count games without hints), and the current and best daily streak.
