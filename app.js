@@ -190,7 +190,8 @@
     el.setAttribute("role", "gridcell");
     if (COL(i) === 2 || COL(i) === 5) el.classList.add("box-r");
     if (ROW(i) === 2 || ROW(i) === 5) el.classList.add("box-b");
-    el.addEventListener("pointerdown", () => select(i));
+    // Tapping the selected cell again deselects it.
+    el.addEventListener("pointerdown", () => select(selected === i ? -1 : i));
     $("board").appendChild(el);
     cells.push(el);
   }
@@ -872,7 +873,7 @@
   $("open-settings").addEventListener("click", () => openSheet("settings"));
 
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") { closeSheet(); return; }
+    if (e.key === "Escape") { openSheetId ? closeSheet() : select(-1); return; }
     if (openSheetId) return;
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); undo(); return; }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -892,6 +893,14 @@
       if (e.key === "ArrowRight") c = (c + 1) % 9;
       select(r * 9 + c);
     }
+  });
+
+  // Tapping empty space (anything that isn't the board or a control) deselects the cell,
+  // so the keypad goes back to highlighting numbers.
+  document.addEventListener("pointerdown", (e) => {
+    if (openSheetId || selected < 0) return;
+    if (e.target.closest(".board, .controls, button, input, label, .sheet, .overlay")) return;
+    select(-1);
   });
 
   document.addEventListener("visibilitychange", () => (document.hidden ? stopTimer() : startTimer()));
