@@ -12,18 +12,15 @@
 <main class="app">
   <header class="top">
     <h1>Sudoku</h1>
-    <div class="levels" role="radiogroup" aria-label="Difficulty">
-      <button data-level="easy">Easy</button>
-      <button data-level="medium">Medium</button>
-      <button data-level="hard">Hard</button>
-      <button data-level="expert">Expert</button>
-    </div>
-  </header>
-
-  <div class="status">
-    <span id="level-label"></span>
     <span id="mistakes" title="Cells where your entry doesn't match the solution"></span>
     <span id="timer">0:00</span>
+  </header>
+
+  <div class="levels" role="radiogroup" aria-label="Difficulty">
+    <button data-level="easy">Easy</button>
+    <button data-level="medium">Medium</button>
+    <button data-level="hard">Hard</button>
+    <button data-level="expert">Expert</button>
   </div>
 
   <div class="board-wrap">
@@ -37,14 +34,15 @@
     </div>
   </div>
 
-  <div class="tools">
-    <button id="undo" title="Undo (Ctrl+Z)"><span class="icon">↶</span>Undo</button>
-    <button id="erase" title="Erase (Backspace)"><span class="icon">⌫</span>Erase</button>
-    <button id="notes" title="Notes (N)" aria-pressed="false"><span class="icon">✎</span><span>Notes <b id="notes-state">off</b></span></button>
-    <button id="hint" title="Hint (H)"><span class="icon">💡</span>Hint</button>
+  <div class="controls">
+    <div id="pad" class="pad" aria-label="Number keypad"></div>
+    <div class="tools">
+      <button id="undo" title="Undo (Ctrl+Z)"><span class="icon">↶</span>Undo</button>
+      <button id="erase" title="Erase (Backspace)"><span class="icon">⌫</span>Erase</button>
+      <button id="notes" title="Notes (N)" aria-pressed="false"><span class="icon">✎</span>Notes</button>
+      <button id="hint" title="Hint (H)"><span class="icon">✦</span>Hint</button>
+    </div>
   </div>
-
-  <div id="pad" class="pad"></div>
 
   <div class="footer-actions">
     <label class="toggle"><input type="checkbox" id="show-mistakes"> Highlight wrong numbers</label>

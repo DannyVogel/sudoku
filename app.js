@@ -172,7 +172,7 @@
   function toggleNotes() {
     notesMode = !notesMode;
     notesBtn.setAttribute("aria-pressed", notesMode);
-    document.getElementById("notes-state").textContent = notesMode ? "on" : "off";
+    document.body.classList.toggle("notes-on", notesMode);
   }
 
   function afterChange() {
@@ -274,7 +274,6 @@
     document.querySelectorAll(".levels button").forEach((b) =>
       b.classList.toggle("active", b.dataset.level === state.level)
     );
-    document.getElementById("level-label").textContent = state.level;
     document.getElementById("mistakes").textContent =
       showMistakesEl.checked && wrongCount ? `${wrongCount} wrong` : "";
     timerEl.textContent = fmt(state.elapsed);
