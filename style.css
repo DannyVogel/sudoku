@@ -477,11 +477,11 @@ body.notes-on .pad button { border-style: dashed; }
 .tools button span { color: var(--muted); }
 .tools button svg { width: 21px; height: 21px; }
 .tools button:active:not(:disabled) { transform: scale(0.94); }
-#notes[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-#notes[aria-pressed="true"] span { color: var(--on-accent); }
+#notes[aria-pressed="true"], #auto-notes[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+#notes[aria-pressed="true"] span, #auto-notes[aria-pressed="true"] span { color: var(--on-accent); }
 :root[data-skin="arcade"] .tools button { border-color: var(--line); background: var(--surface); }
 :root[data-skin="arcade"] .tools button span { font-size: 0.6rem; letter-spacing: 0.03em; }
-:root[data-skin="arcade"] #notes[aria-pressed="true"] { box-shadow: 0 0 14px var(--accent); }
+:root[data-skin="arcade"] #notes[aria-pressed="true"], :root[data-skin="arcade"] #auto-notes[aria-pressed="true"] { box-shadow: 0 0 14px var(--accent); }
 :root[data-skin="paper"] .tools button { border-color: var(--line-strong); }
 :root[data-skin="blocks"] .tools button { border: 0; box-shadow: 0 3px 0 var(--key-shadow); }
 

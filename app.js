@@ -28,7 +28,7 @@
   };
 
   const settings = Object.assign(
-    { skin: "classic", lives: false, showMistakes: false, sound: false, haptics: false, lefty: false },
+    { skin: "classic", lives: false, showMistakes: false, sound: false, haptics: false, lefty: false, autoNotes: false },
     store.get(KEYS.settings, {})
   );
   // Carry over the setting from the first version.
@@ -153,13 +153,16 @@
       lives: settings.lives ? MAX_LIVES : null,
       date: mode === "daily" ? dayKey() : null,
       result: null,
+      autoNotes: settings.autoNotes,
+      excluded: Array.from({ length: 81 }, () => []), // candidates crossed out while auto-notes is on
     };
   }
 
   function normalize(g) {
     if (!g || !Array.isArray(g.puzzle) || g.puzzle.length !== 81) return null;
     return Object.assign(
-      { mode: "free", done: false, lost: false, hints: 0, mistakes: 0, lives: null, elapsed: 0, result: null },
+      { mode: "free", done: false, lost: false, hints: 0, mistakes: 0, lives: null, elapsed: 0, result: null,
+        autoNotes: false, excluded: Array.from({ length: 81 }, () => []) },
       g
     );
   }
@@ -226,6 +229,13 @@
     return [all.filter((k) => ROW(k) === r), all.filter((k) => COL(k) === c), all.filter((k) => BOX(k) === b)];
   }
   const isCorrect = (k) => state.values[k] === state.solution[k];
+
+  // With auto-notes on, notes are the live candidates minus any you crossed out.
+  function shownNotes(k) {
+    if (state.values[k]) return [];
+    if (!state.autoNotes) return state.notes[k];
+    return Sudoku.candidates(state.values, k).filter((d) => !state.excluded[k].includes(d));
+  }
 
   // After a correct placement: light up finished rows, columns and boxes, and finished digits.
   function celebrate(i, d) {
@@ -321,7 +331,12 @@
   }
 
   function snapshot() {
-    history.push({ i: selected, value: selected >= 0 ? state.values[selected] : 0, notes: state.notes.map((n) => n.slice()) });
+    history.push({
+      i: selected,
+      value: selected >= 0 ? state.values[selected] : 0,
+      notes: state.notes.map((n) => n.slice()),
+      excluded: state.excluded.map((n) => n.slice()),
+    });
     if (history.length > 300) history.shift();
   }
 
@@ -337,8 +352,10 @@
 
     if (notesMode) {
       if (state.values[i]) return;
+      if (state.autoNotes && !Sudoku.candidates(state.values, i).includes(d)) return;
       snapshot();
-      const n = state.notes[i];
+      // With auto-notes on, tapping a number crosses that candidate out (or brings it back).
+      const n = state.autoNotes ? state.excluded[i] : state.notes[i];
       const k = n.indexOf(d);
       k >= 0 ? n.splice(k, 1) : n.push(d);
       Sfx.play("note", d);
@@ -356,6 +373,7 @@
     }
     state.values[i] = d;
     state.notes[i] = [];
+    state.excluded[i] = [];
     for (const p of PEERS[i]) state.notes[p] = state.notes[p].filter((x) => x !== d);
 
     const wrong = d !== state.solution[i];
@@ -388,10 +406,11 @@
 
   function erase() {
     if (!playable() || selected < 0 || state.puzzle[selected]) return;
-    if (!state.values[selected] && !state.notes[selected].length) return;
+    if (!state.values[selected] && !state.notes[selected].length && !state.excluded[selected].length) return;
     snapshot();
     state.values[selected] = 0;
     state.notes[selected] = [];
+    state.excluded[selected] = [];
     Sfx.play("erase");
     commit();
   }
@@ -402,24 +421,22 @@
     if (!h) return;
     if (h.i >= 0) { state.values[h.i] = h.value; selected = h.i; }
     state.notes = h.notes;
+    state.excluded = h.excluded;
     Sfx.play("erase");
     commit();
   }
 
-  function autoNotes() {
+  function toggleAutoNotes() {
     if (!playable()) return;
-    snapshot();
-    let changed = 0;
-    for (let k = 0; k < 81; k++) {
-      if (state.values[k]) continue;
-      state.notes[k] = Sudoku.candidates(state.values, k);
-      changed++;
-    }
-    if (!changed) { history.pop(); return; }
-    Sfx.play("hint");
+    state.autoNotes = !state.autoNotes;
+    settings.autoNotes = state.autoNotes; // new games start the way you left it
+    saveSettings();
+    Sfx.play(state.autoNotes ? "hint" : "click");
     commit();
-    for (let k = 0; k < 81; k++) {
-      if (!state.values[k]) animateCell(k, "anim-pop", (ROW(k) + COL(k)) * 15, 400);
+    if (state.autoNotes) {
+      for (let k = 0; k < 81; k++) {
+        if (!state.values[k]) animateCell(k, "anim-pop", (ROW(k) + COL(k)) * 15, 400);
+      }
     }
   }
 
@@ -438,6 +455,7 @@
     const d = state.solution[i];
     state.values[i] = d;
     state.notes[i] = [];
+    state.excluded[i] = [];
     for (const p of PEERS[i]) state.notes[p] = state.notes[p].filter((x) => x !== d);
     state.hints++;
     if (commit()) return;
@@ -510,6 +528,7 @@
   function retry() {
     state.values = state.puzzle.slice();
     state.notes = Array.from({ length: 81 }, () => []);
+    state.excluded = Array.from({ length: 81 }, () => []);
     state.lives = MAX_LIVES;
     state.lost = false;
     history = [];
@@ -679,7 +698,7 @@
   // ---------- Rendering ----------
 
   function render() {
-    const { values, puzzle, solution, notes } = state;
+    const { values, puzzle, solution } = state;
     const selVal = selected >= 0 ? values[selected] : 0;
     const focus = selVal || highlightDigit;
     const showWrong = settings.showMistakes || state.lives != null;
@@ -699,12 +718,12 @@
       el.classList.toggle("conflict", conflict);
       el.classList.toggle("wrong", showWrong && !!v && !puzzle[i] && v !== solution[i]);
 
-      let html;
+      let html, shown;
       if (v) html = `<span class="v">${v}</span>`;
-      else if (notes[i].length) {
+      else if ((shown = shownNotes(i)).length) {
         html = '<div class="notes-grid">';
         for (let d = 1; d <= 9; d++) {
-          const on = notes[i].includes(d);
+          const on = shown.includes(d);
           html += `<span${on && d === focus ? ' class="hl"' : ""}>${on ? d : ""}</span>`;
         }
         html += "</div>";
@@ -726,6 +745,7 @@
     $("subtitle").textContent = state.mode === "daily" ? `Daily · ${cap(state.level)}` : "";
     $("timer").textContent = fmt(state.elapsed);
     $("new-game").disabled = state.mode === "daily";
+    $("auto-notes").setAttribute("aria-pressed", !!state.autoNotes);
     renderLives();
   }
 
@@ -846,7 +866,7 @@
   $("undo").addEventListener("click", undo);
   $("erase").addEventListener("click", erase);
   $("hint").addEventListener("click", hint);
-  $("auto-notes").addEventListener("click", autoNotes);
+  $("auto-notes").addEventListener("click", toggleAutoNotes);
   $("notes").addEventListener("click", toggleNotes);
   $("open-stats").addEventListener("click", () => openSheet("stats"));
   $("open-settings").addEventListener("click", () => openSheet("settings"));
@@ -861,7 +881,7 @@
     else if (e.key === "Backspace" || e.key === "Delete" || e.key === "0") erase();
     else if (k === "n") toggleNotes();
     else if (k === "h") hint();
-    else if (k === "a") autoNotes();
+    else if (k === "a") toggleAutoNotes();
     else if (e.key.startsWith("Arrow")) {
       e.preventDefault();
       const i = selected < 0 ? 40 : selected;

@@ -25,7 +25,7 @@ Puzzles are generated on the fly (`sudoku.js`); there is no puzzle database:
 - **Lives mode** (optional): three wrong numbers and the game is over.
 - **Stats**: games won, best and average time per level (best times only count games without hints), and the current and best daily streak.
 - **Sound and vibration** (optional; vibration only works on Android): every digit plays a note on a pentatonic scale, and there are chimes for completions.
-- **Helpers**: notes, auto-notes, undo, hints, conflict highlighting, optional wrong-number highlighting, and a keypad you can put on the left.
+- **Helpers**: notes, an auto-notes toggle (shows every possible number and keeps them up to date; in Notes mode, tap a number to cross it out), undo, hints, conflict highlighting, optional wrong-number highlighting, and a keypad you can put on the left.
 - **Keyboard**: 1–9, arrow keys, Backspace, N (notes), A (auto-notes), H (hint), Ctrl+Z.
 - **Saving**: games, settings and stats are saved in the browser.
 
