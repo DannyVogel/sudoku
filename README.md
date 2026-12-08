@@ -19,8 +19,15 @@ Puzzles are generated on the fly (`sudoku.js`); there is no puzzle database:
 
 ## Features
 
-Notes (pencil marks), undo, hints, conflict highlighting, optional wrong-number highlighting, a timer,
-auto-save of the current game, keyboard support (1–9, arrows, Backspace, N for notes, H for a hint, Ctrl+Z), and dark mode.
+- **Daily puzzle**: the same puzzle for everyone each day (seeded from the date). It's easier early in the week and harder at the weekend. Includes a streak and a shareable result.
+- **Four themes**: Classic (light/dark), Paper & ink, Arcade, Toy blocks. Each difficulty has its own accent colour.
+- **Animations**: placed numbers spring in, completed rows, columns and boxes ripple, a finished digit flips its key and rings its cells, the win brings a wave and confetti, and new games drop in. All of this is turned off when the system asks for reduced motion.
+- **Lives mode** (optional): three wrong numbers and the game is over.
+- **Stats**: games won, best and average time per level (best times only count games without hints), and the current and best daily streak.
+- **Sound and vibration** (optional; vibration only works on Android): every digit plays a note on a pentatonic scale, and there are chimes for completions.
+- **Helpers**: notes, auto-notes, undo, hints, conflict highlighting, optional wrong-number highlighting, and a keypad you can put on the left.
+- **Keyboard**: 1–9, arrow keys, Backspace, N (notes), A (auto-notes), H (hint), Ctrl+Z.
+- **Saving**: games, settings and stats are saved in the browser.
 
 ## Run locally
 
